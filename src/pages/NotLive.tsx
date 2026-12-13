@@ -1,7 +1,50 @@
+import { useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 import { WifiOff } from 'lucide-react'
+import { SECTION_IDS } from '@/constants'
+import { scrollToSectionId } from '@/utils/scrollToSection'
+
+const SCROLL_POLL_MS = 150
+const MAX_SCROLL_POLLS = 60
+const MIN_POLLS_BEFORE_SCROLL = 18
+const STABLE_CHECKS = 4
+const FINAL_SCROLLS = 3
 
 export default function NotLive() {
+  const navigate = useNavigate()
+
+  const goToProjects = () => {
+    navigate('/')
+
+    let polls = 0
+    let lastTop: number | null = null
+    let stableChecks = 0
+    let finalScrolls = 0
+
+    const scrollToProjects = () => {
+      const section = document.getElementById(SECTION_IDS.projects)
+      if (section) {
+        const top = Math.round(section.getBoundingClientRect().top + window.scrollY)
+        stableChecks = top === lastTop ? stableChecks + 1 : 0
+        lastTop = top
+
+        if (polls >= MIN_POLLS_BEFORE_SCROLL && stableChecks >= STABLE_CHECKS) {
+          const lenis = (window as unknown as { __lenis?: { resize?: () => void } }).__lenis
+          lenis?.resize?.()
+          scrollToSectionId(SECTION_IDS.projects, { behavior: 'auto' })
+          finalScrolls += 1
+          if (finalScrolls >= FINAL_SCROLLS) return
+        }
+      }
+
+      polls += 1
+      if (polls >= MAX_SCROLL_POLLS) return
+      window.setTimeout(scrollToProjects, SCROLL_POLL_MS)
+    }
+
+    window.setTimeout(scrollToProjects, 100)
+  }
+
   return (
     <div className="min-h-screen bg-dark-950 flex items-center justify-center overflow-hidden">
       <div className="text-center px-6">
@@ -41,12 +84,10 @@ export default function NotLive() {
           className="flex gap-3 justify-center flex-wrap"
         >
           <button
-            onClick={() => {
-              window.location.href = '/ai_portfolio/#projects'
-            }}
+            onClick={goToProjects}
             className="px-7 py-3 rounded-full text-sm font-semibold text-white bg-accent-600 hover:bg-accent-700 transition-all duration-300 hover:scale-105 active:scale-95"
           >
-            Go Back to Home
+            Go Back to Projects
           </button>
         </motion.div>
 
