@@ -1,154 +1,233 @@
-import { useRef } from 'react'
-import { motion, useInView, AnimatePresence } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useInView } from 'framer-motion'
+import { Award, Briefcase, ChevronLeft, ChevronRight, GraduationCap, Sparkles } from 'lucide-react'
 import SectionLayout from '@/layouts/SectionLayout'
 import { SECTION_IDS } from '@/constants'
 import experienceData from '@/data/experience.json'
 import AnimatedSection from '@/components/ui/AnimatedSection'
 import { useTheme } from '@/hooks/useTheme'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { cn } from '@/utils/cn'
 
-function ExperienceCard({ exp, index }: { exp: typeof experienceData[number]; index: number }) {
+const kindIcons = {
+  hackathon: Award,
+  'academic-mini': GraduationCap,
+  internship: Briefcase,
+  'academic-major': GraduationCap,
+  featured: Sparkles,
+}
+
+type Milestone = (typeof experienceData)[number]
+
+function MilestoneCard({ item, index }: { item: Milestone; index: number }) {
   const { theme } = useTheme()
   const isLight = theme === 'light'
-  // once: true for the card entrance animation (slides in once)
+  const reduced = useReducedMotion()
   const cardRef = useRef<HTMLDivElement>(null)
-  const isCardVisible = useInView(cardRef, { once: true, margin: '-80px' })
-
-  // once: false — re-evaluates every time the card enters/leaves the viewport
-  // The dot glows only while this card is the one in view
   const dotRef = useRef<HTMLDivElement>(null)
-  const isDotActive = useInView(dotRef, {
-    once: false,
-    margin: '-20% 0px -50% 0px', // card is "active" when its top half is in the middle of the screen
-  })
+  const visible = useInView(cardRef, { once: true, margin: '-40px' })
+  const dotActive = useInView(dotRef, { once: false, margin: '0px -35% 0px -35%' })
+  const isFeatured = item.featured === true
+  const kind = (item.kind as keyof typeof kindIcons | undefined) ?? 'internship'
+  const Icon = kindIcons[kind]
 
   return (
-    <motion.div
-      ref={cardRef}
-      className="relative pl-10 md:pl-12"
-      initial={{ opacity: 0, x: -40 }}
-      animate={isCardVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -40 }}
-      transition={{ duration: 0.6, delay: index * 0.12, ease: [0.16, 1, 0.3, 1] }}
-    >
-      {/* Timeline dot anchor — placed so the InView sensor sits at the card top */}
-      <div ref={dotRef} className="absolute left-[17px] top-4 w-5 h-5 pointer-events-none">
-        {/* Outer ripple ring — only shown when active */}
-        <AnimatePresence>
-          {isDotActive && (
-            <motion.span
-              key="ripple"
-              className="absolute inset-0 rounded-full border border-accent-400"
-              initial={{ scale: 1, opacity: 0.8 }}
-              animate={{ scale: 2.2, opacity: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.1, repeat: Infinity, ease: 'easeOut' }}
-            />
-          )}
-        </AnimatePresence>
-
-        {/* Second ripple ring — offset for layered pulse effect */}
-        <AnimatePresence>
-          {isDotActive && (
-            <motion.span
-              key="ripple2"
-              className="absolute inset-0 rounded-full border border-accent-500/50"
-              initial={{ scale: 1, opacity: 0.5 }}
-              animate={{ scale: 1.7, opacity: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.1, repeat: Infinity, delay: 0.35, ease: 'easeOut' }}
-            />
-          )}
-        </AnimatePresence>
-
-        {/* The dot itself */}
-        <motion.div
-          className="absolute inset-0 rounded-full border-2 z-10"
-          animate={
-            isDotActive
-              ? {
-                  backgroundColor: 'rgb(99 102 241)',   // accent-500 filled
-                  borderColor: 'rgb(129 140 248)',       // accent-400
-                  boxShadow: '0 0 0 4px rgba(99,102,241,0.25), 0 0 18px rgba(99,102,241,0.6)',
-                  scale: 1.15,
-                }
-              : {
-                  backgroundColor: 'transparent',        // hollow
-                  borderColor: 'rgb(59 59 69)',           // dark-600
-                  boxShadow: '0 0 0 0px rgba(99,102,241,0)',
-                  scale: 1,
-                }
-          }
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        />
+    <div ref={cardRef} data-milestone className={cn('xp-milestone', isFeatured && 'is-featured')}>
+      <div className="xp-meta">
+        <span className={cn('xp-year', isFeatured && 'text-accent-300')}>{item.startDate}</span>
+        <span className="xp-kind">{item.location}</span>
       </div>
 
-      {/* Card */}
-      <div className={`group relative glass rounded-2xl p-6 overflow-hidden border transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(99,102,241,0.15)] ${isLight ? 'border-black/10 hover:border-accent-500/40' : 'border-white/5 hover:border-accent-500/30'}`}>
-        {/* Sweep shimmer on hover */}
-        <div className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-          <div className={`absolute inset-0 bg-gradient-to-r from-transparent to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ${isLight ? 'via-black/[0.06]' : 'via-white/[0.05]'}`} />
+      <div className="xp-dot-rail" aria-hidden="true">
+        <div ref={dotRef} className="xp-dot-wrap">
+          <AnimatePresence>
+            {dotActive && !reduced && (
+              <motion.span
+                className="xp-dot-ripple"
+                initial={{ scale: 1, opacity: 0.65 }}
+                animate={{ scale: 2.1, opacity: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1.2, repeat: Infinity, ease: 'easeOut' }}
+              />
+            )}
+          </AnimatePresence>
+          <span className={cn('xp-dot', isFeatured && 'is-featured', dotActive && 'is-active')} />
         </div>
+      </div>
 
-        {/* Header */}
-        <div className="flex items-start justify-between flex-wrap gap-3 mb-3">
-          <div>
-            <h3 className="text-lg font-semibold text-text-primary">{exp.role}</h3>
-            <p className="text-sm text-accent-400 font-medium">{exp.company}</p>
+      <motion.article
+        className={cn(
+          'xp-card glass',
+          isFeatured && 'xp-card-featured',
+          isLight ? 'border-black/10' : 'border-white/5',
+        )}
+        initial={reduced ? false : { opacity: 0, y: 26 }}
+        animate={visible || reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }}
+        transition={{ duration: 0.55, delay: reduced ? 0 : index * 0.07, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className={cn('xp-icon', isFeatured && 'is-featured')}>
+              <Icon size={14} aria-hidden="true" />
+            </span>
+            <span
+              className={cn(
+                'truncate text-[11px] font-mono uppercase tracking-wider',
+                isFeatured ? 'text-accent-300' : 'text-accent-400',
+              )}
+            >
+              {item.company}
+            </span>
           </div>
-          <span className="text-xs text-dark-400 font-mono bg-dark-800/60 px-3 py-1 rounded-full border border-white/5">
-            {exp.startDate} — {exp.current ? 'Present' : exp.endDate}
-          </span>
+          {isFeatured && (
+            <span className="xp-featured-badge">
+              <Sparkles size={10} aria-hidden="true" /> Featured
+            </span>
+          )}
         </div>
 
-        <p className="text-sm text-dark-300 mb-4 leading-relaxed">{exp.description}</p>
+        <h3 className="xp-title">{item.role}</h3>
 
-        {exp.achievements.length > 0 && (
-          <ul className="space-y-2 mb-4">
-            {exp.achievements.map((a, j) => (
-              <li key={j} className="text-sm text-dark-300 flex items-start gap-2">
-                <span className="text-accent-400 mt-0.5 shrink-0">▸</span>
-                {a}
+        <p className="xp-desc">{item.description}</p>
+
+        {item.achievements.length > 0 && (
+          <ul className="xp-list">
+            {item.achievements.map((achievement, i) => (
+              <li key={i}>
+                <span aria-hidden="true">▸</span>
+                <span>{achievement}</span>
               </li>
             ))}
           </ul>
         )}
 
-        {/* Tech tags */}
-        <div className="flex flex-wrap gap-2">
-          {exp.technologies.map(tech => (
-            <span
-              key={tech}
-              className={`text-xs px-2.5 py-1 rounded-full border ${isLight ? 'bg-accent-500/10 border-accent-500/25 text-accent-800 font-medium' : 'bg-accent-900/40 border-accent-800/50 text-accent-300'}`}
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-      </div>
-    </motion.div>
+        {item.technologies.length > 0 && (
+          <div className="xp-tags">
+            {item.technologies.map(tech => (
+              <span key={tech} className="xp-tag">
+                {tech}
+              </span>
+            ))}
+          </div>
+        )}
+      </motion.article>
+    </div>
   )
 }
 
 export default function Experience() {
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const [atStart, setAtStart] = useState(true)
+  const [atEnd, setAtEnd] = useState(false)
+  const [progress, setProgress] = useState(0)
+
+  const syncScroll = useCallback(() => {
+    const el = scrollerRef.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    setAtStart(el.scrollLeft <= 2)
+    setAtEnd(max <= 2 || el.scrollLeft >= max - 2)
+    setProgress(max > 0 ? Math.min(1, Math.max(0, el.scrollLeft / max)) : 1)
+  }, [])
+
+  useEffect(() => {
+    syncScroll()
+    window.addEventListener('resize', syncScroll)
+    return () => window.removeEventListener('resize', syncScroll)
+  }, [syncScroll])
+
+  const nudge = useCallback((direction: -1 | 1) => {
+    const el = scrollerRef.current
+    if (!el) return
+    const first = el.querySelector<HTMLElement>('[data-milestone]')
+    const gap = first?.parentElement
+      ? parseFloat(getComputedStyle(first.parentElement).columnGap) || 28
+      : 28
+    const step = (first?.getBoundingClientRect().width ?? 340) + gap
+    el.scrollBy({ left: direction * step, behavior: 'smooth' })
+  }, [])
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const el = scrollerRef.current
+    if (!el) return
+    if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      nudge(1)
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      nudge(-1)
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      el.scrollTo({ left: 0, behavior: 'smooth' })
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' })
+    }
+  }
+
   return (
     <SectionLayout id={SECTION_IDS.experience} className="bg-dark-900">
-      {/* Section header */}
-      <AnimatedSection className="text-center mb-8 md:mb-16">
-        <p className="text-sm font-mono text-accent-400 tracking-widest uppercase mb-4">
-          Career
-        </p>
+      <AnimatedSection className="text-center mb-8 md:mb-12">
+        <p className="text-sm font-mono text-accent-400 tracking-widest uppercase mb-4">Career</p>
         <h2 className="text-4xl md:text-5xl font-bold">
           Project <span className="text-gradient">Experience</span>
         </h2>
       </AnimatedSection>
 
-      {/* Timeline */}
-      <div className="relative max-w-3xl mx-auto">
-        {/* Static vertical line */}
-        <div className="absolute left-[24px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-accent-500/60 via-accent-700/30 to-transparent" />
+      <p id="xp-help" className="sr-only">
+        Horizontally scrollable experience timeline from 2022 to 2026. Use the left and right arrow
+        keys, the navigation buttons, or swipe horizontally to move between milestones.
+      </p>
 
-        <div className="space-y-6 md:space-y-10">
-          {experienceData.map((exp, i) => (
-            <ExperienceCard key={exp.id} exp={exp} index={i} />
+      <div className="flex items-center justify-between gap-4 mb-5">
+        <p className="text-xs font-mono text-dark-400 tracking-wide">
+          2022 — 2026 <span className="mx-2 opacity-40">/</span> Swipe or use arrows
+        </p>
+        <div className="flex items-center gap-2">
+          <div
+            className="hidden sm:block w-24 h-1 rounded-full bg-dark-700/70 overflow-hidden mr-1"
+            aria-hidden="true"
+          >
+            <div
+              className="h-full rounded-full bg-accent-500 transition-[width] duration-300"
+              style={{ width: `${Math.max(6, progress * 100)}%` }}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => nudge(-1)}
+            disabled={atStart}
+            aria-label="Scroll experience timeline left"
+            className="xp-control"
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={() => nudge(1)}
+            disabled={atEnd}
+            aria-label="Scroll experience timeline right"
+            className="xp-control"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={scrollerRef}
+        className="xp-scroll"
+        role="region"
+        aria-label="Experience timeline"
+        aria-describedby="xp-help"
+        tabIndex={0}
+        onScroll={syncScroll}
+        onKeyDown={handleKeyDown}
+      >
+        <div className="xp-track">
+          <div className="xp-line" aria-hidden="true" />
+          {experienceData.map((item, index) => (
+            <MilestoneCard key={item.id} item={item} index={index} />
           ))}
         </div>
       </div>

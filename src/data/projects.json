@@ -280,7 +280,7 @@
       "Created an interactive end-to-end deep-learning application demonstrating image classification, model inference, confidence scoring, history tracking and ML performance visualization."
     ],
     "architecture": "React/Vite frontend → Django REST API → image upload/preprocessing → TensorFlow/Keras CancerNet CNN → prediction/confidence → PostgreSQL prediction history → performance dashboard",
-    "category": "backend",
+    "category": "fullstack",
     "featured": true,
     "githubUrl": "https://github.com/favas-fv8/ai_breastCancer",
     "liveUrl": "/ai_portfolio/not-live",
@@ -532,5 +532,76 @@
     "videoUrl": "/ai_portfolio/videos/pachoos.webm",
     "detailsUrl": "#",
     "year": 2024
+  },
+  {
+    "id": "project-8",
+    "title": "HR Policy Assistant",
+    "tagline": "RAG-powered HR chatbot that answers employee policy questions from company documents with source citations.",
+    "description": "Django REST and custom Python RAG chatbot answering HR policy questions with cited sources.",
+    "longDescription": "HR Policy Assistant is an AI chatbot that answers employee questions about company HR policies using Retrieval-Augmented Generation (RAG). HR admins upload policy PDFs; the backend extracts, chunks and embeds their content so employees can ask questions in plain language and receive grounded answers with document titles, page numbers and supporting excerpts.\n\nThe Django REST backend, PostgreSQL data model, role-based access control and custom RAG pipeline are complete. The React + Vite frontend is planned and not yet implemented.",
+    "problemStatement": "HR policies are often locked inside static PDFs that are hard to search, so employees repeatedly ask HR the same questions and generic chatbots risk inventing answers that are not grounded in the company's official documents.",
+    "image": "/ai_portfolio/images/project/login-side-image.png",
+    "technologies": [
+      "Django REST Framework",
+      "Google Gemini API",
+      "PostgreSQL",
+      "Python",
+      "PyMuPDF",
+      "Custom Python RAG",
+      "SimpleJWT",
+      "Docker",
+      "Docker Compose",
+      "React (planned)",
+      "Vite (planned)",
+      "React Router (planned)",
+      "Axios (planned)"
+    ],
+    "keyFeatures": [
+      "Role-based access control (HR Admin vs Employee)",
+      "HR admin employee account management",
+      "HR policy PDF upload, listing and deletion",
+      "PyMuPDF text extraction and sentence-aware chunking",
+      "Gemini embeddings with cosine-similarity retrieval",
+      "Grounded answers with source titles, page numbers and excerpts",
+      "Conversations and chat history",
+      "Document and chunk management APIs",
+      "PDF-only uploads with validation",
+      "Docker Compose development setup"
+    ],
+    "myRole": "Backend and RAG developer responsible for the Django REST API, PostgreSQL data models, role-based permissions, PDF ingestion and chunking, Gemini embedding and generation integration, custom cosine-similarity retrieval, chat APIs with citations, automated tests and the Docker Compose setup. The React + Vite frontend is planned rather than implemented.",
+    "challengesAndSolutions": [
+      {
+        "challenge": "Answering policy questions without inventing information",
+        "solution": "Solved by grounding answers only in retrieved document chunks and prompting Gemini to state that information is unavailable when the context has no answer."
+      },
+      {
+        "challenge": "Making uploaded PDFs searchable",
+        "solution": "Solved with PyMuPDF text extraction, sentence-aware chunking with configurable size and overlap, and Gemini embeddings stored in PostgreSQL."
+      },
+      {
+        "challenge": "Building RAG without an external framework",
+        "solution": "Solved with a custom Python cosine-similarity search over stored embeddings, configurable similarity threshold and top-k retrieval, with optional pgvector support."
+      },
+      {
+        "challenge": "Protecting HR-only operations",
+        "solution": "Solved with Django authentication, SimpleJWT and role-based permission checks that block employees from user and document management endpoints."
+      },
+      {
+        "challenge": "Keeping the AI key off the client",
+        "solution": "Solved by storing GEMINI_API_KEY only in the backend environment configuration."
+      }
+    ],
+    "resultsAndImpact": [
+      "Delivered a backend-complete RAG system that answers HR policy questions from uploaded PDFs with traceable source references and page numbers.",
+      "9 Django tests passing across accounts and documents modules, with HR Admin and Employee permission flows documented and verified."
+    ],
+    "architecture": "React + Vite frontend (planned) → Django REST API with SimpleJWT role-based access → HR policy PDF upload → PyMuPDF extraction → sentence-aware chunking → Gemini embeddings → PostgreSQL JSONB/pgvector → employee query embedding → custom cosine-similarity retrieval → grounded Gemini answer with source citations → Docker Compose development setup",
+    "category": "fullstack",
+    "featured": true,
+    "githubUrl": "https://github.com/favas-fv8/HR_Policy_Assistant",
+    "liveUrl": "/ai_portfolio/not-live",
+    "videoUrl": "/ai_portfolio/videos/insurance.webm",
+    "detailsUrl": "#",
+    "year": 2026
   }
 ]

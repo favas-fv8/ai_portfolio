@@ -10,7 +10,12 @@ import ProjectDetailsModal from '@/components/ui/ProjectDetailsModal'
 import ProjectVideoModal from '@/components/ui/ProjectVideoModal'
 import { useTheme } from '@/hooks/useTheme'
 
-const categories = ['all', 'fullstack', 'frontend'] as const
+const categories = ['all', 'fullstack', 'frontend', 'deployed'] as const
+
+const hasLiveLink = (project: (typeof projectsData)[number]) =>
+  !!project.liveUrl &&
+  project.liveUrl !== '#' &&
+  project.liveUrl !== '/ai_portfolio/not-live'
 
 const MANUAL_PAUSE_MS = 3000
 const MANUAL_ANIMATION_MS = 600
@@ -59,14 +64,20 @@ export default function Projects() {
 
   const totalCount = projectsData.length
 
-  const getCategoryCount = (cat: string) =>
-    cat === 'all' ? totalCount : projectsData.filter(p => p.category === cat).length
+  const getCategoryCount = (cat: string) => {
+    if (cat === 'all') return totalCount
+    if (cat === 'deployed') return projectsData.filter(hasLiveLink).length
+    return projectsData.filter(p => p.category === cat).length
+  }
 
   const filtered = active === 'all'
     ? projectsData
-    : projectsData.filter(p => p.category === active)
+    : active === 'deployed'
+      ? projectsData.filter(hasLiveLink)
+      : projectsData.filter(p => p.category === active)
 
   const isSingle = filtered.length <= 1
+  const isStaticTrack = isSingle || active === 'deployed'
 
   const scrollBy = useCallback((dir: number) => {
     const track = trackRef.current
@@ -116,7 +127,7 @@ export default function Projects() {
 
     posRef.current = 0
     track.style.transform = 'translateX(0px)'
-    if (isSingle) return
+    if (isStaticTrack) return
     const oneSet = track.scrollWidth / 3
 
     const scroll = () => {
@@ -144,7 +155,7 @@ export default function Projects() {
       }
       manualHoldRef.current = false
     }
-  }, [filtered, isSingle])
+  }, [filtered, isStaticTrack])
 
   const handleMouseEnter = () => {
     pausedRef.current = true
@@ -210,7 +221,7 @@ export default function Projects() {
       </p>
 
       <div className="relative px-2 md:px-0">
-        {!isSingle && (
+        {!isStaticTrack && (
           <>
             <button
               onClick={() => scrollBy(-1)}
@@ -248,9 +259,9 @@ export default function Projects() {
           <div
             ref={trackRef}
             className="project-track"
-            style={isSingle ? { margin: '0 auto', transform: 'none' } : undefined}
+            style={isStaticTrack ? { margin: '0 auto', transform: 'none' } : undefined}
           >
-            {(isSingle ? filtered : [...filtered, ...filtered, ...filtered]).map((project, i) => (
+            {(isStaticTrack ? filtered : [...filtered, ...filtered, ...filtered]).map((project, i) => (
               <div key={`${project.id}-${i}`} className="project-card-wrapper">
                 <div className="project-card-bg" />
                 <div className="project-card-cover">

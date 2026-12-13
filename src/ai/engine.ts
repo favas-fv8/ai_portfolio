@@ -36,7 +36,7 @@ const badge = (t: string) => `\`${t}\``
 const badges = (list: string[]) => list.map(badge).join(' ')
 const mdLink = (label: string, url: string) => `[${label}](${url})`
 const period = (start: string, end: string | null, current: boolean) =>
-  current ? `${start} — Present` : `${start} — ${end ?? start}`
+  current ? `${start} — Present` : end && end !== start ? `${start} — ${end}` : start
 
 // ---------- builders (all lazy, always latest JSON) ----------
 

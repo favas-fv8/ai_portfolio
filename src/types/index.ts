@@ -64,6 +64,8 @@ export interface Experience {
   description: string
   achievements: string[]
   technologies: string[]
+  kind?: 'hackathon' | 'academic-mini' | 'internship' | 'academic-major' | 'featured'
+  featured?: boolean
 }
 
 export interface Education {
