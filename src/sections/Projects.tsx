@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { Link } from 'react-router'
 import { ExternalLink, Image as ImageIcon, ChevronLeft, ChevronRight, Play, Info } from 'lucide-react'
 import { GithubIcon } from '@/components/ui/SocialIcon'
 import SectionLayout from '@/layouts/SectionLayout'
@@ -17,8 +18,29 @@ const hasLiveLink = (project: (typeof projectsData)[number]) =>
   project.liveUrl !== '#' &&
   project.liveUrl !== '/ai_portfolio/not-live'
 
+const isExternalUrl = (url: string) => /^https?:\/\//i.test(url)
+
+const toRouterPath = (url: string) => url.replace(/^\/ai_portfolio(?=\/)/, '') || '/'
+
 const MANUAL_PAUSE_MS = 3000
 const MANUAL_ANIMATION_MS = 600
+const SMALL_SCREEN_QUERY = '(max-width: 767px)'
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() =>
+    typeof window === 'undefined' ? false : window.matchMedia(query).matches,
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const onChange = (e: MediaQueryListEvent) => setMatches(e.matches)
+    setMatches(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [query])
+
+  return matches
+}
 
 function easeInOutCubic(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
@@ -77,7 +99,8 @@ export default function Projects() {
       : projectsData.filter(p => p.category === active)
 
   const isSingle = filtered.length <= 1
-  const isStaticTrack = isSingle || active === 'deployed'
+  const isSmallScreen = useMediaQuery(SMALL_SCREEN_QUERY)
+  const isStaticTrack = isSingle || (active === 'deployed' && !isSmallScreen)
 
   const scrollBy = useCallback((dir: number) => {
     const track = trackRef.current
@@ -291,14 +314,23 @@ export default function Projects() {
                         </a>
                       )}
                       {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target={project.liveUrl.startsWith('http') ? '_blank' : undefined}
-                          rel={project.liveUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-                          className="project-link project-link-tooltip"
-                        >
-                          <ExternalLink size={16} /> <span className="project-link-tooltip-text">Live Demo</span>
-                        </a>
+                        isExternalUrl(project.liveUrl) ? (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="project-link project-link-tooltip"
+                          >
+                            <ExternalLink size={16} /> <span className="project-link-tooltip-text">Live Demo</span>
+                          </a>
+                        ) : (
+                          <Link
+                            to={toRouterPath(project.liveUrl)}
+                            className="project-link project-link-tooltip"
+                          >
+                            <ExternalLink size={16} /> <span className="project-link-tooltip-text">Live Demo</span>
+                          </Link>
+                        )
                       )}
                       <button
                         onClick={() => setVideoProject(project)}
